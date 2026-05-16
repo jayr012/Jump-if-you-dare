@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jump If You Dare</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Bangers&family=Fredoka+One&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- SCREENS -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-bg">
+      <div class="floating-skull">💀</div>
+      <div class="floating-skull s2">💀</div>
+      <div class="floating-skull s3">⚠️</div>
+    </div>
+    <div class="menu-content">
+      <h1 class="game-title">JUMP<br/><span class="dare">IF YOU DARE</span></h1>
+      <p class="tagline">"Your friends are part of the trap."</p>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" onclick="Game.showScreen('screen-lobby')">🎮 PLAY NOW</button>
+        <button class="btn btn-secondary" onclick="Game.showScreen('screen-modes')">📜 GAME MODES</button>
+        <button class="btn btn-ghost" onclick="Game.showScreen('screen-how')">❓ HOW TO PLAY</button>
+      </div>
+      <div class="version">v1.0 — Trust Nobody</div>
+    </div>
+  </div>
+
+  <div id="screen-modes" class="screen">
+    <div class="panel">
+      <h2>⚔️ CHOOSE YOUR DOOM</h2>
+      <div class="modes-grid">
+        <div class="mode-card" onclick="Game.selectMode('race')">
+          <div class="mode-icon">🏁</div>
+          <h3>SURVIVAL RACE</h3>
+          <p>Reach the exit first. Traps activate for everyone. Last player alive LOSES.</p>
+          <span class="players-badge">2–4 Players</span>
+        </div>
+        <div class="mode-card" onclick="Game.selectMode('betrayal')">
+          <div class="mode-icon">🗡️</div>
+          <h3>BETRAYAL MODE</h3>
+          <p>Only ONE can escape. Push, trigger, and betray. No mercy.</p>
+          <span class="players-badge">2–4 Players</span>
+        </div>
+        <div class="mode-card" onclick="Game.selectMode('coop')">
+          <div class="mode-icon">🤝</div>
+          <h3>CO-OP NIGHTMARE</h3>
+          <p>Work together. Share lives. The game still trolls both of you.</p>
+          <span class="players-badge">2 Players</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost" onclick="Game.showScreen('screen-menu')">← BACK</button>
+    </div>
+  </div>
+
+  <div id="screen-how" class="screen">
+    <div class="panel">
+      <h2>📖 HOW TO SURVIVE (You Won't)</h2>
+      <div class="how-grid">
+        <div class="how-item"><span class="key">WASD / Arrow Keys</span><span>Move</span></div>
+        <div class="how-item"><span class="key">SPACE / W / ↑</span><span>Jump</span></div>
+        <div class="how-item"><span class="key">E</span><span>Activate / Interact</span></div>
+        <div class="how-item"><span class="key">Q</span><span>Emote</span></div>
+        <div class="how-item"><span class="key">Player 2: IJKL</span><span>Move</span></div>
+        <div class="how-item"><span class="key">Player 2: O</span><span>Jump</span></div>
+      </div>
+      <div class="tip-box">⚠️ TIPS: Don't trust checkpoints. Don't trust teammates. Don't trust the exit sign.</div>
+      <button class="btn btn-ghost" onclick="Game.showScreen('screen-menu')">← BACK</button>
+    </div>
+  </div>
+
+  <div id="screen-lobby" class="screen">
+    <div class="panel">
+      <h2>🏠 LOBBY</h2>
+      <div class="lobby-players">
+        <div class="player-slot active" id="slot-1">
+          <div class="player-avatar p1">😈</div>
+          <span>Player 1</span>
+          <small>WASD + Space</small>
+        </div>
+        <div class="player-slot" id="slot-2" onclick="Game.joinPlayer(2)">
+          <div class="player-avatar empty">+</div>
+          <span>Press to Join</span>
+          <small>IJKL + O</small>
+        </div>
+      </div>
+      <div class="mode-select-row">
+        <label>Mode:</label>
+        <select id="mode-select">
+          <option value="race">🏁 Survival Race</option>
+          <option value="betrayal">🗡️ Betrayal Mode</option>
+          <option value="coop">🤝 Co-op Nightmare</option>
+        </select>
+        <label>Map:</label>
+        <select id="map-select">
+          <option value="1">Map 1 — The Trap Tower</option>
+          <option value="2">Map 2 — The Betrayal Bridge</option>
+          <option value="3">Map 3 — Chaos Canyon</option>
+        </select>
+      </div>
+      <div class="lobby-actions">
+        <button class="btn btn-primary" onclick="Game.startGame()">🚀 START GAME</button>
+        <button class="btn btn-ghost" onclick="Game.showScreen('screen-menu')">← BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="screen-game" class="screen">
+    <div id="hud">
+      <div id="hud-left">
+        <div id="p1-hud" class="p-hud">
+          <span class="p-icon p1-color">😈</span>
+          <div class="lives" id="p1-lives">❤️❤️❤️</div>
+          <span class="p-name">P1</span>
+        </div>
+        <div id="p2-hud" class="p-hud hidden">
+          <span class="p-icon p2-color">👹</span>
+          <div class="lives" id="p2-lives">❤️❤️❤️</div>
+          <span class="p-name">P2</span>
+        </div>
+      </div>
+      <div id="hud-center">
+        <div id="trap-warning" class="trap-warning hidden"></div>
+        <div id="mode-banner"></div>
+      </div>
+      <div id="hud-right">
+        <div id="timer-display">⏱️ <span id="timer">0</span>s</div>
+        <button class="btn-small" onclick="Game.pauseGame()">⏸</button>
+      </div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div id="emote-wheel" class="hidden">
+      <div class="emote" onclick="Game.emote(0,'😂')">😂</div>
+      <div class="emote" onclick="Game.emote(0,'😭')">😭</div>
+      <div class="emote" onclick="Game.emote(0,'👉')">👉</div>
+      <div class="emote" onclick="Game.emote(0,'🏃')">🏃</div>
+      <div class="emote" onclick="Game.emote(0,'🗿')">🗿</div>
+    </div>
+  </div>
+
+  <!-- PAUSE -->
+  <div id="screen-pause" class="screen overlay-screen">
+    <div class="panel center-panel">
+      <h2>⏸ PAUSED</h2>
+      <button class="btn btn-primary" onclick="Game.resumeGame()">▶ RESUME</button>
+      <button class="btn btn-secondary" onclick="Game.restartGame()">🔄 RESTART</button>
+      <button class="btn btn-ghost" onclick="Game.quitToMenu()">🚪 QUIT</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="screen-gameover" class="screen">
+    <div class="panel center-panel">
+      <div id="go-icon" class="go-icon">💀</div>
+      <h2 id="go-title">YOU DIED</h2>
+      <p id="go-message"></p>
+      <div id="go-stats"></div>
+      <button class="btn btn-primary" onclick="Game.restartGame()">🔄 PLAY AGAIN</button>
+      <button class="btn btn-ghost" onclick="Game.quitToMenu()">🏠 MENU</button>
+    </div>
+  </div>
+
+  <!-- VOTE OVERLAY -->
+  <div id="vote-overlay" class="hidden overlay-full">
+    <div class="vote-box">
+      <h3>☠️ CHOOSE WHO SUFFERS</h3>
+      <div id="vote-options"></div>
+      <div id="vote-timer">5</div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
